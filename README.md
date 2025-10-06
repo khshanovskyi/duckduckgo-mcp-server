@@ -6,6 +6,9 @@ A Model Context Protocol (MCP) server that provides web search and content fetch
 
 - **Web Search**: Search DuckDuckGo with customizable result limits
 - **Content Fetching**: Extract and parse text content from web pages
+- **Rate Limiting**: Built-in rate limiting to prevent API abuse
+- **Clean Text Extraction**: Removes navigation, scripts, and styling for clean content
+- **Dual Transport**: Supports both stdio and streamable-http transports
 
 ## Installation
 
@@ -13,7 +16,7 @@ A Model Context Protocol (MCP) server that provides web search and content fetch
 
 ```bash
 # Clone or download the repository
-cd duckduckgo-mcp-server
+cd ddg-search-mcp
 
 # Install dependencies
 pip install -r src/requirements.txt
@@ -26,13 +29,13 @@ python src/server.py
 
 ```bash
 # Build the image
-docker build -t duckduckgo-mcp-server .
+docker build -t ddg-search-mcp .
 
 # Run with stdio transport
-docker run -i duckduckgo-mcp-server 
+docker run -i ddg-search-mcp
 
 # Run with HTTP transport
-docker run -e MCP_TRANSPORT=streamable-http -p 8000:8000 duckduckgo-mcp-server
+docker run -e MCP_TRANSPORT=streamable-http -p 8000:8000 ddg-search-mcp
 ```
 
 ## Configuration
@@ -45,6 +48,8 @@ docker run -e MCP_TRANSPORT=streamable-http -p 8000:8000 duckduckgo-mcp-server
 
 - Search: 30 requests per minute (default)
 - Fetch: 20 requests per minute (default)
+
+Modify the `requests_per_minute` parameter in `server.py` to adjust these limits.
 
 ## Tools
 
