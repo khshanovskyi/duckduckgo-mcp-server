@@ -1,10 +1,10 @@
-import asyncio
 import logging
 import os
 import sys
 import traceback
+from contextlib import asynccontextmanager
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
 
 from src._fetch import WebContentFetcher
 from src._search import DuckDuckGoSearcher
@@ -16,11 +16,32 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Initialize MCP server
-mcp = FastMCP("ddg-search")
-
 searcher = DuckDuckGoSearcher()
 fetcher = WebContentFetcher()
+
+
+async def cleanup():
+    """Cleanup resources on shutdown"""
+    logger.info("Cleaning up resources...")
+    try:
+        await searcher.close()
+        await fetcher.close()
+        logger.info("Cleanup completed successfully")
+    except Exception as e:
+        logger.error(f"Error during cleanup: {e}", exc_info=True)
+
+
+@asynccontextmanager
+async def lifespan(server: FastMCP):
+    """Close HTTP clients on the server's event loop when it shuts down"""
+    try:
+        yield
+    finally:
+        await cleanup()
+
+
+# Initialize MCP server
+mcp = FastMCP("ddg-search", lifespan=lifespan)
 
 
 @mcp.tool()
@@ -71,17 +92,6 @@ async def fetch_content(url: str) -> str:
     return await fetcher.fetch_and_parse(url)
 
 
-async def cleanup():
-    """Cleanup resources on shutdown"""
-    logger.info("Cleaning up resources...")
-    try:
-        await searcher.close()
-        await fetcher.close()
-        logger.info("Cleanup completed successfully")
-    except Exception as e:
-        logger.error(f"Error during cleanup: {e}", exc_info=True)
-
-
 def main():
     """Main entry point for the MCP server"""
     transport = os.getenv("MCP_TRANSPORT", "stdio").lower()
@@ -93,6 +103,8 @@ def main():
             host="0.0.0.0",
             port=8000,
             log_level="DEBUG",
+            # MCP 2026-07-28 is sessionless; also serve legacy-protocol clients without sessions
+            stateless_http=True,
         )
     else:
         logger.info("Starting MCP server with stdio transport")
@@ -100,10 +112,4 @@ def main():
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    finally:
-        try:
-            asyncio.run(cleanup())
-        except Exception as e:
-            logger.error(f"Failed to run cleanup: {e}", exc_info=True)
+    main()

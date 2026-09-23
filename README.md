@@ -9,8 +9,11 @@ A Model Context Protocol (MCP) server that provides web search and content fetch
 - **Rate Limiting**: Built-in rate limiting to prevent API abuse
 - **Clean Text Extraction**: Removes navigation, scripts, and styling for clean content
 - **Dual Transport**: Supports both stdio and streamable-http transports
+- **Stateless**: Implements MCP protocol `2026-07-28` (sessionless, `server/discover`) via FastMCP 4, while still serving older-protocol clients; HTTP runs without sessions, so it can be scaled horizontally
 
 ## Installation
+
+Requires Python 3.10+ (Docker image uses 3.13).
 
 ### Standard Installation
 
@@ -19,10 +22,10 @@ A Model Context Protocol (MCP) server that provides web search and content fetch
 cd ddg-search-mcp
 
 # Install dependencies
-pip install -r src/requirements.txt
+pip install -r requirements.txt
 
 # Run the server
-python src/server.py
+PYTHONPATH=. python src/server.py
 ```
 
 ### Docker Installation

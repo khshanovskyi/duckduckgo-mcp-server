@@ -1,4 +1,4 @@
-fastmcp==2.10.1
-beautifulsoup4>=4.14.2
+fastmcp==4.0.5
+beautifulsoup4>=4.15.0
 httpx>=0.28.1
-pydantic==2.11.10
+pydantic==2.13.5
